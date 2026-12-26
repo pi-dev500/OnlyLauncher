@@ -1,19 +1,70 @@
 # OnlyLauncher
- A yet simple alternate to Multimc5/ATlauncher/..., written in python
 
- The goal was to make me a complete Minecraft Launcher with access to pretty much all of the minecraft loaders, and a mod gestion. It is an alternative to Multimc5 or for those who want to test offline Minecraft, to Tlauncher. The main advantage is that it is completely open in one of the easiest to understand programming language, with the most standard UI possible.
- It allows to manage mods seamlessly (for downloads/dependencies/suppression) using a very complete Modrinth API that anyone can reuse in any projects.
- It should work on most platforms, including pretty much all flavors of Linux and Windows.
+An open-source alternative to MultiMC5/ATLauncher for Minecraft, written in Python.
+The interface is built with **QML / Qt Quick** (PySide6); it manages vanilla,
+snapshot, Fabric, Quilt, LegacyFabric, Forge, NeoForge and OptiFine versions,
+profiles, news, mods (Modrinth / CurseForge), Modrinth modpacks (`.mrpack`),
+Microsoft accounts (OAuth device-code login) and shows a crash report dialog
+when Minecraft exits abnormally.
 
-## Installation/Use
-Once you installed all the dependencies that are listed in `mcLaunch/requirements.txt` (the way depends on the OS/Linux distribution you are using, I'm not a big fan of having multiple separate venvs for each program), the  program starts just by running the `mcLaunch` folder with python (or whatever you renamed it to):
+It works on Linux and Windows (AppImage and `.exe` release artifacts are built
+by `.github/workflows/release.yml` and `packaging/build_release.py`).
+
+## Installation / Use
+
+Install the Python dependencies listed in `requirements.txt`:
+
 ```sh
-python mcLaunch
+python -m pip install -r requirements.txt
 ```
+
+Then start the launcher from the repository root:
+
+```sh
+python main.py
+```
+
+The configuration is stored in the same file as the legacy Tk launcher:
+`~/.minecraft/mcLaunch_profiles.json` (`%APPDATA%\.minecraft\mcLaunch_profiles.json`
+on Windows). The schema is backward compatible: existing accounts (offline and
+Microsoft), profiles/versions, selected account/profile, resolution and memory
+are read, migrated and written back in the legacy format (extra keys are
+preserved), so the old launcher can still open the file. A configuration left
+by the intermediate QML-only build in `~/.onlylauncher/appdata.json` is migrated
+automatically. News/version caches stay in `~/.onlylauncher`, and Minecraft
+instances live in the usual `~/.minecraft` folder (or `%APPDATA%\.minecraft`).
+
+## Architecture
+
+- `main.py` — creates the `QGuiApplication`, registers the Python stores
+  (`official_news`, `appData`, `versionStore`, `modding`, `game`, `msAuth`)
+  and loads `Main.qml`.
+- `Main.qml` + `News.qml`, `Profile.qml`, `Versions.qml`, `Modding.qml`,
+  `Options.qml` — QML pages.
+- `Components/` and `Theme/` — reusable QML components and the colour theme.
+- `backend/` — PySide6 `QObject` stores (`backend/stores/`), network/loaders/
+  filesystem helpers (`config.py`, `helpers.py`, `network.py`, `loaders.py`,
+  `mods_fs.py`), Microsoft login (`accounts.py`), Modrinth modpack installer
+  (`modpack.py`) and crash reporting (`crash_report.py`).
+- `assets/` — fonts, icons, logo and news videos.
+
+## Building release artifacts
+
+```sh
+python packaging/build_release.py icon       # render icons (needs Pillow)
+python packaging/build_release.py appimage   # Linux AppImage
+python packaging/build_release.py onefile    # single Linux binary
+python packaging/build_release.py wine-exe   # Windows .exe under Wine
+```
+
+The PyInstaller spec (`packaging/onlylauncher.spec`) bundles the QML pages,
+`Components/`, `Theme/`, `assets/` and the Python backend, and relies on
+PyInstaller's PySide6 hooks to collect the required Qt/QML modules.
 
 ## Contribution
 
-- This code may have some bugs... It is not very welcoming to networks errors, but that might be one of the first next things I will fix...
-- Issues are welcome, AI-generated content is allowed, but should be understood, and clearly indicated. I myself used an ollama-based agent to finish it quickly without taking much time on my preparatory school.
+Issues and pull requests are welcome. AI-generated content is allowed, but
+should be understood and clearly indicated.
 
-Thanks to [Théo Rozier](https://github.com/theorzr) who wrote the python version of portablemc, an amazing work on which I was able to build my user interface pretty easely.
+Thanks to [Théo Rozier](https://github.com/theorzr) for the Python version of
+portablemc, on which the launcher relies.

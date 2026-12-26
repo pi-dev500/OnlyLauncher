@@ -1,0 +1,12 @@
+# Runtime dependencies for OnlyLauncher (PySide6 / QML interface)
+PySide6-Essentials>=6.10
+PySide6-Addons>=6.10
+requests
+psutil
+
+# The launcher relies on this fork (OptiFine/NeoForge patches), not on PyPI.
+git+https://github.com/pi-dev500/portablemc.git
+
+# Build-only dependencies (PyInstaller + icon generation)
+# pyinstaller>=6.10
+# pillow

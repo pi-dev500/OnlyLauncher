@@ -33,14 +33,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libnss3 \
-            libxcomposite1 libxdamage1 libxrandr2 libasound2 \
-            libqt6webenginecore6 || true
+            libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-xinerama0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-shape0 libdbus-1-3 libfontconfig1 libnss3 libasound2 \
+            libpulse0 libxcomposite1 libxdamage1 libxrandr2 || true
           python -m pip install --upgrade pip
           # portablemc vient du fork (correctifs OptiFine/NeoForge), pas de PyPI.
+          # PySide6-Essentials = QtQuick/QtQml, PySide6-Addons = QtMultimedia/Qt5Compat.
           python -m pip install \
-            pyinstaller requests beautifulsoup4 lxml tkinterweb pillow psutil \
-            "PyQt6==6.7.*" "PyQt6-WebEngine==6.7.*" \
+            pyinstaller requests pillow psutil \
+            PySide6-Essentials PySide6-Addons \
             "git+https://github.com/pi-dev500/portablemc.git"
 
       - name: Build AppImage
@@ -72,8 +74,8 @@ jobs:
           python -m pip install --upgrade pip
           # git est préinstallé sur windows-latest : pip peut cloner le fork.
           python -m pip install `
-            pyinstaller requests beautifulsoup4 lxml tkinterweb pillow psutil `
-            PyQt6 PyQt6-WebEngine `
+            pyinstaller requests pillow psutil `
+            PySide6-Essentials PySide6-Addons `
             "git+https://github.com/pi-dev500/portablemc.git"
 
       - name: Verify portablemc comes from the fork
